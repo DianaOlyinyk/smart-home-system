@@ -1,0 +1,13 @@
+# Демонстраційні інтервали для перевірки планувальників на двох інстансах.
+# Запуск: docker compose -f docker-compose.yml -f docker-compose.demo.yml up ...
+services:
+  server:
+    environment:
+      SMARTHOME_SCHEDULING_ENTITY_COUNTS_INITIAL_DELAY: PT2S
+      SMARTHOME_SCHEDULING_ENTITY_COUNTS_RATE: PT20S
+      SMARTHOME_SCHEDULING_DIAGNOSTICS_INITIAL_DELAY: PT3S
+      SMARTHOME_SCHEDULING_DIAGNOSTICS_DELAY: PT20S
+      SMARTHOME_SCHEDULING_DB_PING_CRON: "*/20 * * * * *"
+      SMARTHOME_SCHEDULING_DAILY_STATS_CRON: "*/20 * * * * *"
+      SMARTHOME_SCHEDULING_RETENTION_CRON: "*/20 * * * * *"
+      SMARTHOME_SCHEDULING_ORPHAN_REPORT_CRON: "*/20 * * * * *"
