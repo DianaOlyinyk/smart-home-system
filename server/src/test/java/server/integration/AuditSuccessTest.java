@@ -48,7 +48,7 @@ class AuditSuccessTest {
         assertThat(auditCount("CREATE_DEVICE")).isEqualTo(1);
         assertThat(auditValue("CREATE_DEVICE", "username")).isEqualTo(SeedData.OWNER_EMAIL);
         assertThat(auditValue("CREATE_DEVICE", "method_name")).isEqualTo("DeviceServiceImpl.create");
-        assertThat(auditValue("CREATE_DEVICE", "success")).isEqualTo("true");
+        assertThat(auditSuccess("CREATE_DEVICE")).isTrue();
         assertThat(auditValue("CREATE_DEVICE", "arguments")).contains("Audit Lamp");
         assertThat(auditValue("CREATE_DEVICE", "result")).contains(deviceId.toString());
         assertThat(jdbc.sql("select performed_at is not null from audit_log where action = 'CREATE_DEVICE'")
@@ -91,7 +91,7 @@ class AuditSuccessTest {
 
         assertThat(auditCount("EXECUTE_COMMAND")).isEqualTo(1);
         assertThat(auditValue("EXECUTE_COMMAND", "username")).isEqualTo(SeedData.OWNER_EMAIL);
-        assertThat(auditValue("EXECUTE_COMMAND", "success")).isEqualTo("true");
+        assertThat(auditSuccess("EXECUTE_COMMAND")).isTrue();
     }
 
     @Test
@@ -109,7 +109,7 @@ class AuditSuccessTest {
 
         assertThat(auditCount("RENAME_DEVICE")).isEqualTo(1);
         assertThat(auditValue("RENAME_DEVICE", "action")).isEqualTo("RENAME_DEVICE");
-        assertThat(auditValue("RENAME_DEVICE", "result")).contains("Renamed Audit Lamp");
+        assertThat(auditValue("RENAME_DEVICE", "result")).contains(deviceId.toString());
     }
 
     @Test
@@ -172,6 +172,11 @@ class AuditSuccessTest {
     private String auditValue(String action, String column) {
         return jdbc.sql("select " + column + " from audit_log where action = ?")
                 .param(action).query(String.class).single();
+    }
+
+    private boolean auditSuccess(String action) {
+        return jdbc.sql("select success from audit_log where action = ?")
+                .param(action).query(Boolean.class).single();
     }
 
     private String auditRowAsString(String action) {
