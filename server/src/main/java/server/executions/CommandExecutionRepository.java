@@ -1,10 +1,12 @@
 package server.executions;
 
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,4 +27,10 @@ public interface CommandExecutionRepository extends ListCrudRepository<CommandEx
 
     @EntityGraph(attributePaths = {"command", "executedBy"})
     Optional<CommandExecution> findByIdAndDeviceId(UUID id, UUID deviceId);
+
+    long countByStatusAndRequestedAtBetween(ExecutionStatus status, Instant from, Instant to);
+
+    @Modifying
+    @Query("DELETE FROM CommandExecution e WHERE e.completedAt < :cutoff")
+    int deleteCompletedBefore(@Param("cutoff") Instant cutoff);
 }
