@@ -1,4 +1,5 @@
 package server.devices.internal;
+import com.springbt.smarthome.common.audit.AuditAction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.devices.AccessAlreadyGrantedException;
@@ -34,6 +35,7 @@ public class DeviceAccessService {
     }
 
     @PreAuthorize("@deviceAccessChecker.isOwner(#deviceId, authentication)")
+    @AuditAction(action = "GRANT_ACCESS")
     public DeviceAccess grant(
             UUID deviceId,
             String email,
@@ -63,6 +65,7 @@ public class DeviceAccessService {
     }
 
     @PreAuthorize("@deviceAccessChecker.isOwner(#deviceId, authentication)")
+    @AuditAction(action = "REVOKE_ACCESS")
     public void revoke(UUID deviceId, UUID userId) {
         Device device = deviceRepository.findByIdWithAccesses(deviceId)
                 .orElseThrow(() -> new DeviceNotFoundException(deviceId));

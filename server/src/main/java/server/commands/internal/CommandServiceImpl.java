@@ -1,4 +1,5 @@
 package server.commands.internal;
+import com.springbt.smarthome.common.audit.AuditAction;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ class CommandServiceImpl implements CommandService {
 
     @Override
     @PreAuthorize("@deviceAccessChecker.isOwner(#deviceId, authentication)")
+    @AuditAction(action = "CREATE_COMMAND")
     public Command create(UUID deviceId, String name, String argsSchema, RequiredRole requiredRole) {
         var device = deviceService.findById(deviceId);
         if (commandRepository.existsByDeviceIdAndName(deviceId, name)) {
@@ -72,6 +74,7 @@ class CommandServiceImpl implements CommandService {
 
     @Override
     @PreAuthorize("@deviceAccessChecker.isOwner(#deviceId, authentication)")
+    @AuditAction(action = "UPDATE_COMMAND")
     public void update(UUID deviceId, UUID commandId, String argsSchema, RequiredRole requiredRole) {
         Command command = commandRepository.findByDeviceIdAndCommandId(deviceId, commandId).orElseThrow(() -> new CommandNotFoundException(deviceId, commandId));
 
@@ -82,6 +85,7 @@ class CommandServiceImpl implements CommandService {
 
     @Override
     @PreAuthorize("@deviceAccessChecker.isOwner(#deviceId, authentication)")
+    @AuditAction(action = "DELETE_COMMAND")
     public void delete(UUID deviceId, UUID commandId) {
         Command command = commandRepository.findByDeviceIdAndCommandId(deviceId, commandId).orElseThrow(() -> new CommandNotFoundException(deviceId, commandId));
         commandRepository.delete(command);

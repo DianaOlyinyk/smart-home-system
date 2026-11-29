@@ -1,4 +1,5 @@
 package server.users.internal;
+import com.springbt.smarthome.common.audit.AuditAction;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ class UserServiceImpl implements UserService {
     }
 
     @Override
+    @AuditAction(action = "REGISTER_USER", logParameters = false)
     public UserAccount register(String email, String rawPassword, String name) {
         if (userRepository.existsByEmail(email)) {
             throw new EmailAlreadyRegisteredException(email);
@@ -73,6 +75,7 @@ class UserServiceImpl implements UserService {
     }
 
     @Override
+    @AuditAction(action = "RENAME_USER")
     public UserAccount rename(UUID id, String newName) {
         User user = getUser(id);
         user.setName(newName);
@@ -80,6 +83,7 @@ class UserServiceImpl implements UserService {
     }
 
     @Override
+    @AuditAction(action = "DELETE_USER")
     public void delete(UUID id) {
         if (!userRepository.existsById(id)) {
             throw new UserNotFoundException(id);
