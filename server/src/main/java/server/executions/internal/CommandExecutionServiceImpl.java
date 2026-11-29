@@ -4,6 +4,8 @@ import com.springbt.smarthome.common.audit.AuditAction;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import server.commands.Command;
 import server.commands.CommandService;
 import server.devices.DeviceService;
@@ -25,6 +27,8 @@ import java.util.UUID;
 
 @Service
 class CommandExecutionServiceImpl implements CommandExecutionService {
+
+    private static final Logger log = LoggerFactory.getLogger(CommandExecutionServiceImpl.class);
 
     private final CommandService commandService;
     private final DeviceService deviceService;
@@ -56,6 +60,7 @@ class CommandExecutionServiceImpl implements CommandExecutionService {
     @AuditAction(action = "EXECUTE_COMMAND")
     public CommandExecution execute(UUID deviceId, UUID commandId, UUID userId, Map<String, Object> args) {
         Command command = commandService.findByDeviceIdAndCommandId(deviceId, commandId);
+        log.debug("Виконання команди {} на пристрої {} користувачем {}", command.getName(), deviceId, userId);
         User executedBy = userId == null ? null : userService.getUser(userId);
         commandArgsValidator.validate(command.getArgsSchema(), args);
 
