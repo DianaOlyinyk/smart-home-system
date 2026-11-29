@@ -1,0 +1,74 @@
+package server.integration;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.web.servlet.MockMvc;
+import server.support.IntegrationTest;
+import server.support.SeedData;
+
+import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@IntegrationTest
+class ActuatorSecurityTest {
+
+    private static final String ADMIN = "admin";
+    private static final String ADMIN_PASSWORD = "dev-admin-password-change-me";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void health_WhenAnonymous_ShouldReturnUpWithoutDetails() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.components").doesNotExist());
+    }
+
+    @Test
+    void health_WhenAdmin_ShouldShowComponents() throws Exception {
+        mockMvc.perform(get("/actuator/health").with(httpBasic(ADMIN, ADMIN_PASSWORD)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.components").exists());
+    }
+
+    @Test
+    void loggers_WhenAnonymous_ShouldReturnUnauthorized() throws Exception {
+        mockMvc.perform(get("/actuator/loggers"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void loggers_WhenWrongPassword_ShouldReturnUnauthorized() throws Exception {
+        mockMvc.perform(get("/actuator/loggers").with(httpBasic(ADMIN, "wrong-password")))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void loggers_WhenBusinessUser_ShouldReturnUnauthorized() throws Exception {
+        mockMvc.perform(get("/actuator/loggers").with(httpBasic(SeedData.OWNER_EMAIL, SeedData.PASSWORD)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void loggers_WhenAdmin_ShouldReturnOk() throws Exception {
+        mockMvc.perform(get("/actuator/loggers").with(httpBasic(ADMIN, ADMIN_PASSWORD)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void env_WhenAdmin_ShouldNotBeAvailableBecauseNotExposed() throws Exception {
+        mockMvc.perform(get("/actuator/env").with(httpBasic(ADMIN, ADMIN_PASSWORD)))
+                .andExpect(status().is(not(200)));
+    }
+
+    @Test
+    void businessApi_WhenAnonymous_ShouldStillRequireToken() throws Exception {
+        mockMvc.perform(get("/api/devices"))
+                .andExpect(status().isUnauthorized());
+    }
+}
