@@ -1,5 +1,6 @@
 package server.devices.internal;
 
+import com.springbt.smarthome.common.audit.AuditAction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import server.devices.AccessRole;
@@ -38,6 +39,7 @@ class DeviceServiceImpl implements DeviceService {
 
     @Override
     @Transactional
+    @AuditAction(action = "CREATE_DEVICE")
     public Device create(String name, DeviceType type, UUID ownerId) {
         Instant now = Instant.now(clock);
         Device device = new Device(name, type, UUID.randomUUID().toString(), now);
@@ -69,6 +71,7 @@ class DeviceServiceImpl implements DeviceService {
 
     @Override
     @Transactional
+    @AuditAction(action = "RENAME_DEVICE")
     public Device rename(UUID id, String name) {
         Device device = getWithAccesses(id);
         device.rename(name);
@@ -77,6 +80,7 @@ class DeviceServiceImpl implements DeviceService {
 
     @Override
     @Transactional
+    @AuditAction(action = "DELETE_DEVICE")
     public void delete(UUID id) {
         deviceRepository.delete(findById(id));
     }

@@ -1,5 +1,6 @@
 package server.executions.internal;
 
+import com.springbt.smarthome.common.audit.AuditAction;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,6 +53,7 @@ class CommandExecutionServiceImpl implements CommandExecutionService {
 
     @Override
     @Transactional
+    @AuditAction(action = "EXECUTE_COMMAND")
     public CommandExecution execute(UUID deviceId, UUID commandId, UUID userId, Map<String, Object> args) {
         Command command = commandService.findByDeviceIdAndCommandId(deviceId, commandId);
         User executedBy = userId == null ? null : userService.getUser(userId);
@@ -90,12 +92,14 @@ class CommandExecutionServiceImpl implements CommandExecutionService {
 
     @Override
     @Transactional
+    @AuditAction(action = "CHANGE_EXECUTION_STATUS")
     public CommandExecution changeStatus(UUID deviceId, UUID executionId, ExecutionStatus status) {
         return getExecution(deviceId, executionId).transitionTo(status);
     }
 
     @Override
     @Transactional
+    @AuditAction(action = "DELETE_EXECUTION")
     public void delete(UUID deviceId, UUID executionId) {
         commandExecutionRepository.delete(getExecution(deviceId, executionId));
     }
