@@ -16,10 +16,16 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '25'
+          cache: 'gradle'
       - name: Install Playwright browser
         run: |
           chmod +x gradlew
-          ./gradlew :server:installPlaywright
+          for attempt in 1 2 3 4; do
+            ./gradlew :server:installPlaywright && exit 0
+            echo "Спроба $attempt не вдалася (ймовірно, ліміт Maven Central), повтор через $((attempt * 30)) с"
+            sleep $((attempt * 30))
+          done
+          exit 1
       - name: Build with Gradle
         run: |
           chmod +x gradlew
@@ -35,6 +41,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '25'
+          cache: 'gradle'
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -42,7 +49,12 @@ jobs:
       - name: Build server jar
         run: |
           chmod +x gradlew
-          ./gradlew :server:bootJar
+          for attempt in 1 2 3 4; do
+            ./gradlew :server:bootJar && exit 0
+            echo "Спроба $attempt не вдалася (ймовірно, ліміт Maven Central), повтор через $((attempt * 30)) с"
+            sleep $((attempt * 30))
+          done
+          exit 1
       - name: Start server
         run: |
           JAR=$(ls server/build/libs/*.jar | grep -v -- '-plain.jar')
